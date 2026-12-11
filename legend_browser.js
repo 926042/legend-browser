@@ -169,7 +169,7 @@ function toggle_help() {
     if (help_icon_el.classList.contains('option_inactive')) {
         help_icon_el.classList.remove('option_inactive');
         help_icon_el.classList.add('option_active');
-        help_text_el.style.display = 'block';
+        help_text_el.style.display = 'flex';
     } else if (help_icon_el.classList.contains('option_active')) {
         help_icon_el.classList.remove('option_active');
         help_icon_el.classList.add('option_inactive');
@@ -340,7 +340,7 @@ function create_sort_option(sort_option) {
     sort_option_el.dataset.sort_option = sort_option;
     sort_option_el.dataset.sort_mode = 0;
 
-    if (sort_option === 'by_date_added') { // kronologisk er på som standard
+    if (sort_option === 'by_date_added') {
         sort_option_el.dataset.is_active = true;
         sort_option_el.classList.add('option_active');
     } else {
@@ -425,9 +425,11 @@ function create_legend_icon(i) {
     icon_container_el.addEventListener('mouseout', () => {
         icon_el.style.removeProperty('background-size');
 
-        const info_container_el = document.querySelector('.legend_info_container');
-        info_container_el.remove();
-        
+        const info_container_els = document.querySelectorAll('.legend_info_container');
+        for (const el of info_container_els) {
+            el.remove();
+        }
+
         icon_el.style.borderRadius = '5px';
     });
 
@@ -554,13 +556,19 @@ function create_legend_card(legend_index) {
 
     const groups = legends[legend_index].groups;
 
-    for (const group of groups) {
-        const group_el = document.createElement('div');
-        // group_el.classList.add('card_group');
-        group_el.innerHTML = group;
-        group_el.title = quest_groups[group];
-
-        groups_container.appendChild(group_el);
+    if (groups.length === 0) {
+        const no_groups_text_el = document.createElement('p');
+        no_groups_text_el.textContent = 'No quest groups'
+        groups_container.appendChild(no_groups_text_el);
+    } else {
+        for (const group of groups) {
+            const group_el = document.createElement('div');
+            
+            group_el.innerHTML = group;
+            group_el.title = quest_groups[group];
+    
+            groups_container.appendChild(group_el);
+        }
     }
 
     card_el.appendChild(groups_container);
@@ -668,9 +676,13 @@ function pick_from_selection() {
     update_legend_card(picked_legend_index);
 }
 
+const card_header_legend_name_el = document.querySelector('.header_legend_name');
+
 function update_legend_card(legend_index) {
     const card_info_el = legend_cards[prev_displayed_legend_index].children[1].children[0];
     clear_stance(card_info_el, prev_displayed_legend_index);
+
+    card_header_legend_name_el.textContent = legends[legend_index].name;
 
     const legend_card_el = legend_cards[legend_index];
     
@@ -679,6 +691,9 @@ function update_legend_card(legend_index) {
 
     prev_displayed_legend_index = legend_index;
 }
+
+const toggle_card_button_el = document.querySelector('.card_toggle');
+toggle_card_button_el.addEventListener('click', () => card_container_el.classList.toggle('toggled'));
 
 const pick_button_el = document.querySelector('.pick_button');
 pick_button_el.addEventListener('click', pick_from_selection)
